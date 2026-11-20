@@ -218,6 +218,7 @@ export function StockForm({
         <span className={capCls}>股數</span>
         <input
           type="number"
+          step="any"
           value={shares}
           onChange={(e) => setShares(e.target.value)}
           required

@@ -73,6 +73,18 @@ export interface PartialSellSplit {
 }
 
 /**
+ * 股數允許小數 (碎股/零股)，而浮點運算會有 0.1+0.2=0.30000000000000004 這類誤差。
+ * 判斷「這筆是不是整筆賣完」時若直接比大小，會留下「剩 0.0000000000000002 股」的
+ * 幽靈持股，所以比較時留一點容差。
+ */
+const SHARES_EPSILON = 1e-9;
+
+/** 這次賣出的股數是否已經等於 (或超過) 持有股數，也就是整筆賣完。 */
+export function isSellingAllShares(soldShares: number, heldShares: number): boolean {
+  return soldShares >= heldShares - SHARES_EPSILON;
+}
+
+/**
  * 分批賣出：把一筆持股拆成「已賣出」與「剩餘持有」兩筆。
  * 買進手續費按賣出股數佔總股數的比例分攤，避免整筆手續費被算兩次或算漏。
  */
@@ -162,7 +174,7 @@ export function planMergeSell(
       soldShares: line.soldShares,
       feeSellShare,
       taxShare,
-      isFullSell: line.soldShares >= trade.shares,
+      isFullSell: isSellingAllShares(line.soldShares, trade.shares),
     };
   });
 }

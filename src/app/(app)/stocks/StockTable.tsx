@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { computeStockTrade } from "@/lib/calc/stock";
-import { formatCurrency, formatPercent } from "@/lib/format";
+import { formatCurrency, formatPercent, formatShares } from "@/lib/format";
 import type { StockTrade, StockTradeInput } from "@/types/database";
 import { StockForm } from "./StockForm";
 
@@ -85,12 +85,13 @@ function PartialSellForm({
       className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-4"
     >
       <p className="col-span-2 text-xs text-slate-500 sm:col-span-4">
-        目前持有 {trade.shares} 股，賣出後剩餘股數會自動留在原本這筆紀錄繼續持有。
+        目前持有 {formatShares(trade.shares)} 股，賣出後剩餘股數會自動留在原本這筆紀錄繼續持有。
       </p>
       <label className={labelCls}>
         <span className={capCls}>賣出股數</span>
         <input
           type="number"
+          step="any"
           value={shares}
           max={trade.shares}
           onChange={(e) => setShares(e.target.value)}
@@ -251,12 +252,13 @@ function MergeSellForm({
             className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2"
           >
             <span className="text-xs text-slate-500">
-              {t.buy_date} 買進，持有 {t.shares} 股
+              {t.buy_date} 買進，持有 {formatShares(t.shares)} 股
             </span>
             <label className="ml-auto flex items-center gap-1.5">
               <span className="text-xs text-slate-500">賣出股數</span>
               <input
                 type="number"
+                step="any"
                 min={0}
                 max={t.shares}
                 value={soldSharesById[t.id] ?? ""}
@@ -268,7 +270,7 @@ function MergeSellForm({
             </label>
           </div>
         ))}
-        <p className="text-xs text-slate-400">合計賣出 {totalSoldShares} 股</p>
+        <p className="text-xs text-slate-400">合計賣出 {formatShares(totalSoldShares)} 股</p>
       </div>
 
       <label className={labelCls}>
@@ -369,7 +371,7 @@ export function StockTable({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3">
           <span className="text-sm text-amber-700">
             已勾選 {selectedIds.size} 筆・共{" "}
-            {selectedTrades.reduce((s, t) => s + t.shares, 0)} 股
+            {formatShares(selectedTrades.reduce((s, t) => s + t.shares, 0))} 股
           </span>
           <div className="flex gap-2">
             <button
@@ -494,7 +496,7 @@ export function StockTable({
                     <div>{trade.buy_date}</div>
                     <div className="text-slate-400">{trade.sell_date ?? "尚未賣出"}</div>
                   </td>
-                  <td className="py-2 pr-3 text-slate-600">{trade.shares}</td>
+                  <td className="py-2 pr-3 text-slate-600">{formatShares(trade.shares)}</td>
                   <td className="py-2 pr-3 text-slate-600">
                     <div>{trade.buy_price}</div>
                     <div className="text-xs text-amber-600">

@@ -13,6 +13,7 @@ import {
   splitPartialSell,
   planMergeSell,
   sortStockTrades,
+  isSellingAllShares,
 } from "@/lib/calc/stock";
 import { formatCurrency } from "@/lib/format";
 import type { Market, StockTrade } from "@/types/database";
@@ -214,7 +215,7 @@ export default function StocksPage() {
               )
             }
             onPartialSell={async (trade, sold) => {
-              if (sold.shares >= trade.shares) {
+              if (isSellingAllShares(sold.shares, trade.shares)) {
                 // 全部賣出，不用拆成兩筆
                 const saved = await updateStockTrade(trade.id, {
                   sell_date: sold.sell_date,
