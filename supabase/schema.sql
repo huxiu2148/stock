@@ -189,7 +189,7 @@ create table if not exists credit_cards (
   user_id uuid not null references auth.users(id) on delete cascade,
 
   name text not null,           -- 例如 兆豐、國泰、聯邦、富邦、永豐、永豐美金、星展、台新
-  currency text not null default 'TWD' check (currency in ('TWD', 'USD')),
+  currency text not null default 'TWD' check (currency in ('TWD', 'USD', 'JPY')),
   opened_date date,              -- 辦卡日
   statement_day integer,         -- 結帳日
   post_day integer,              -- 入帳日

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MoneyInput } from "@/components/MoneyInput";
-import { statementTwdAmount } from "@/lib/calc/creditCard";
+import { foreignCurrencyOf, statementTwdAmount } from "@/lib/calc/creditCard";
 import { formatCurrency } from "@/lib/format";
 import type { CreditCard, CreditCardInput, CreditCardStatement } from "@/types/database";
 import { CreditCardForm } from "./CreditCardForm";
@@ -83,15 +83,16 @@ export function CreditCardRow({
   }
 
   const twdAmount = statementTwdAmount(card, statement);
+  const foreignCurrency = foreignCurrencyOf(card);
 
   return (
     <div className={`flex flex-wrap items-center gap-4 rounded-xl p-3 ${cardBgClass(card.name)}`}>
       <div className="min-w-[140px]">
         <div className="flex items-center gap-1.5 font-medium text-slate-800">
           {card.name}
-          {card.currency === "USD" && (
+          {foreignCurrency && (
             <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500">
-              USD
+              {foreignCurrency}
             </span>
           )}
         </div>
@@ -102,16 +103,16 @@ export function CreditCardRow({
       </div>
 
       <MoneyInput
-        label={card.currency === "USD" ? "帳單金額 (USD)" : "帳單金額"}
+        label={foreignCurrency ? `帳單金額 (${foreignCurrency})` : "帳單金額"}
         value={statement?.amount ?? 0}
         onCommit={onCommitAmount}
       />
 
-      {card.currency === "USD" && (
+      {foreignCurrency && (
         <>
           <MoneyInput
             label="約略匯率"
-            step="0.01"
+            step="0.0001"
             value={statement?.exchange_rate ?? 0}
             onCommit={onCommitExchangeRate}
           />

@@ -81,6 +81,12 @@ export interface LeaveEntry extends TimeEntryBase {
 export type Market = "TW" | "US";
 export type Currency = "TWD" | "USD";
 
+/**
+ * 信用卡的結算幣別。比股票的 Currency 多了日圓：
+ * 永豐同一組卡號除了台幣、美金還有日圓帳單，但股票目前沒有日圓標的。
+ */
+export type CardCurrency = "TWD" | "USD" | "JPY";
+
 export interface StockTrade {
   id: string;
   user_id: string;
@@ -158,7 +164,7 @@ export interface CreditCard {
   id: string;
   user_id: string;
   name: string;
-  currency: Currency;
+  currency: CardCurrency;
   opened_date: string | null; // 辦卡日
   statement_day: number | null; // 結帳日
   post_day: number | null; // 入帳日

@@ -1,12 +1,17 @@
-import type { CreditCard, CreditCardStatement } from "@/types/database";
+import type { CardCurrency, CreditCard, CreditCardStatement } from "@/types/database";
 
-/** 換算成台幣的帳單金額；美金卡用當月輸入的約略匯率換算。 */
+/** 外幣卡的幣別代碼，用於畫面標示 (台幣卡回傳 null，不用特別標)。 */
+export function foreignCurrencyOf(card: CreditCard): CardCurrency | null {
+  return card.currency === "TWD" ? null : card.currency;
+}
+
+/** 換算成台幣的帳單金額；外幣卡 (美金/日圓) 用當月輸入的約略匯率換算。 */
 export function statementTwdAmount(
   card: CreditCard,
   statement: CreditCardStatement | undefined
 ): number {
   if (!statement) return 0;
-  if (card.currency === "USD") {
+  if (card.currency !== "TWD") {
     return statement.amount * (statement.exchange_rate ?? 0);
   }
   return statement.amount;

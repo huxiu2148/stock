@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Currency, CreditCardInput } from "@/types/database";
+import type { CardCurrency, CreditCardInput } from "@/types/database";
 import { errorMessage } from "@/lib/errors";
 
 interface CreditCardFormProps {
@@ -28,7 +28,7 @@ export function CreditCardForm({
   submitLabel = "新增卡片",
 }: CreditCardFormProps) {
   const [name, setName] = useState(initial?.name ?? "");
-  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "TWD");
+  const [currency, setCurrency] = useState<CardCurrency>(initial?.currency ?? "TWD");
   const [openedDate, setOpenedDate] = useState(initial?.opened_date ?? "");
   const [statementDay, setStatementDay] = useState(field(initial?.statement_day));
   const [postDay, setPostDay] = useState(field(initial?.post_day));
@@ -84,11 +84,12 @@ export function CreditCardForm({
         <span className={capCls}>結算幣別</span>
         <select
           value={currency}
-          onChange={(e) => setCurrency(e.target.value as Currency)}
+          onChange={(e) => setCurrency(e.target.value as CardCurrency)}
           className={inputCls}
         >
           <option value="TWD">台幣</option>
           <option value="USD">美金</option>
+          <option value="JPY">日圓</option>
         </select>
       </label>
       <label className={labelCls}>

@@ -24,7 +24,7 @@ function currentYearMonth(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** 使用者目前持有的 8 張卡片，首次使用時自動建立好，之後可自行編輯/刪除。 */
+/** 使用者目前持有的 9 張卡片，首次使用時自動建立好，之後可自行編輯/刪除。 */
 const DEFAULT_CARDS: CreditCardInput[] = [
   { name: "兆豐", currency: "TWD", opened_date: "2023-11-01", statement_day: 9, post_day: 23, debit_day: 24, note: null },
   { name: "國泰", currency: "TWD", opened_date: "2023-11-01", statement_day: 21, post_day: 7, debit_day: 8, note: null },
@@ -32,6 +32,7 @@ const DEFAULT_CARDS: CreditCardInput[] = [
   { name: "富邦", currency: "TWD", opened_date: "2024-10-01", statement_day: 26, post_day: 11, debit_day: null, note: null },
   { name: "永豐", currency: "TWD", opened_date: "2025-02-01", statement_day: 23, post_day: 8, debit_day: null, note: null },
   { name: "永豐美金", currency: "USD", opened_date: "2025-02-01", statement_day: 23, post_day: 8, debit_day: null, note: null },
+  { name: "永豐日圓", currency: "JPY", opened_date: "2025-02-01", statement_day: 23, post_day: 8, debit_day: null, note: null },
   { name: "星展", currency: "TWD", opened_date: "2025-03-01", statement_day: 9, post_day: 26, debit_day: 27, note: null },
   { name: "台新", currency: "TWD", opened_date: "2026-07-01", statement_day: 20, post_day: null, debit_day: null, note: "入帳日待確認" },
 ];
