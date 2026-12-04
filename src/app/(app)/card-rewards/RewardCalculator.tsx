@@ -294,6 +294,12 @@ export function RewardCalculator({ rules }: RewardCalculatorProps) {
                         ? ` (上限 ${formatCurrency(r.rule.max_reward)})`
                         : ""}
                     </>
+                  ) : r.expiredRule ? (
+                    <span className="text-amber-600">
+                      ⚠️ 權益已於 {r.expiredRule.valid_until} 到期（原「
+                      {r.expiredRule.channel}」{r.expiredRule.rate}%），
+                      請到銀行確認最新公告後更新規則
+                    </span>
                   ) : (
                     "尚未設定符合的回饋規則"
                   )}

@@ -432,6 +432,21 @@ export function isRuleActive(rule: CardRewardRule, todayIso: string): boolean {
   return true;
 }
 
+/**
+ * 規則是否即將到期 (預設 30 天內)。銀行權益多半一年一約、年底集中換約，
+ * 先標出來才有時間去查新公告，不會等到整張卡突然算不出回饋才發現。
+ */
+export function expiringSoon(
+  rule: CardRewardRule,
+  todayIso: string,
+  withinDays = 30
+): boolean {
+  if (!rule.valid_until) return false;
+  const deadline = new Date(`${todayIso}T00:00:00Z`);
+  deadline.setUTCDate(deadline.getUTCDate() + withinDays);
+  return rule.valid_until <= deadline.toISOString().slice(0, 10);
+}
+
 export interface RewardCalcInput {
   amount: number;
   currency: string;
@@ -451,6 +466,11 @@ export interface RewardCalcInput {
 export interface CardRewardResult {
   cardName: string;
   rule: CardRewardRule | null;
+  /**
+   * rule 為 null，但這張卡本來有一筆符合這次消費的規則、只是已經過期時，放在這裡。
+   * 用來區分「這張卡沒設定過」跟「權益到期了，該去查銀行新公告」。
+   */
+  expiredRule: CardRewardRule | null;
   amountTwd: number;
   reward: number;
 }
@@ -554,6 +574,10 @@ export function getPlanOptions(
  * 但不是目前啟用的那個」，再篩出符合這次消費的規則 (有具體商家清單的規則只用
  * 商家清單比對，沒有的話才退回用 channel 文字概略比對消費類別)，
  * 幣別完全對應優先，其次是不限幣別的規則；有多筆時取回饋比例最高者。
+ *
+ * 一筆都挑不到時，另外回報「忽略期限的話本來挑得到哪一筆」。銀行權益多半一年一約，
+ * 到期當天整張卡的規則會一起失效，如果畫面只說「沒有符合的規則」，看起來會像是
+ * 根本沒設定過 (這點實際誤導過使用者)，分開來才能提示去查銀行的新公告。
  */
 function pickBestRule(
   rules: CardRewardRule[],
@@ -563,24 +587,31 @@ function pickBestRule(
   currency: string,
   activePlanChannel: string | null,
   todayIso: string
-): CardRewardRule | null {
-  const eligible = rules.filter(
-    (r) =>
-      (!r.plan_group || r.channel === activePlanChannel) && isRuleActive(r, todayIso)
+): { rule: CardRewardRule | null; expiredRule: CardRewardRule | null } {
+  const pickFrom = (candidates: CardRewardRule[]): CardRewardRule | null => {
+    const applicable = candidates
+      .map((r) => ({
+        rule: r,
+        score: ruleMatchScore(r, merchantText, categories, scenarioCategories),
+      }))
+      .filter((x) => x.score > 0);
+    const currencyMatched = applicable.filter((x) => x.rule.currency_scope === currency);
+    const pool =
+      currencyMatched.length > 0
+        ? currencyMatched
+        : applicable.filter((x) => !x.rule.currency_scope);
+    return pool.length === 0 ? null : pickHighestRate(pool).rule;
+  };
+
+  const inPlan = rules.filter((r) => !r.plan_group || r.channel === activePlanChannel);
+  const rule = pickFrom(inPlan.filter((r) => isRuleActive(r, todayIso)));
+  if (rule) return { rule, expiredRule: null };
+
+  // 互斥方案卡到期後 activePlanChannel 會選不出來，所以這裡不限方案，整張卡一起看。
+  const expired = rules.filter(
+    (r) => !isRuleActive(r, todayIso) && r.valid_until && r.valid_until < todayIso
   );
-  const applicable = eligible
-    .map((r) => ({
-      rule: r,
-      score: ruleMatchScore(r, merchantText, categories, scenarioCategories),
-    }))
-    .filter((x) => x.score > 0);
-  const currencyMatched = applicable.filter((x) => x.rule.currency_scope === currency);
-  const pool =
-    currencyMatched.length > 0
-      ? currencyMatched
-      : applicable.filter((x) => !x.rule.currency_scope);
-  if (pool.length === 0) return null;
-  return pickHighestRate(pool).rule;
+  return { rule: null, expiredRule: pickFrom(expired) };
 }
 
 /** 依規則的回饋比例跟單筆上限，算出某個台幣金額能拿到的回饋。 */
@@ -603,7 +634,7 @@ export function rankCardRewards(
 
   const results: CardRewardResult[] = [];
   for (const [cardName, rules] of rulesByCard) {
-    const rule = pickBestRule(
+    const { rule, expiredRule } = pickBestRule(
       rules,
       input.merchantText,
       input.categories,
@@ -613,7 +644,7 @@ export function rankCardRewards(
       todayIso
     );
     const reward = rule ? calcRuleReward(rule, amountTwd) : 0;
-    results.push({ cardName, rule, amountTwd, reward });
+    results.push({ cardName, rule, expiredRule, amountTwd, reward });
   }
 
   return results.sort((a, b) => {

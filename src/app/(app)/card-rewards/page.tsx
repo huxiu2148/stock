@@ -8,7 +8,7 @@ import {
   updateCardRewardRule,
   deleteCardRewardRule,
 } from "@/lib/repo/cardRewards";
-import { isRuleActive } from "@/lib/calc/cardRewards";
+import { expiringSoon, isRuleActive } from "@/lib/calc/cardRewards";
 import type { CardRewardRule } from "@/types/database";
 import { CardRewardRuleForm } from "./CardRewardRuleForm";
 import { RewardCalculator } from "./RewardCalculator";
@@ -135,7 +135,8 @@ export default function CardRewardsPage() {
                         </tr>
                       );
                     }
-                    const active = isRuleActive(rule, new Date().toISOString().slice(0, 10));
+                    const today = new Date().toISOString().slice(0, 10);
+                    const active = isRuleActive(rule, today);
                     return (
                       <tr
                         key={rule.id}
@@ -168,6 +169,11 @@ export default function CardRewardsPage() {
                           {!active && (
                             <span className="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-600">
                               已過期
+                            </span>
+                          )}
+                          {active && expiringSoon(rule, today) && (
+                            <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-700">
+                              快到期
                             </span>
                           )}
                         </td>
